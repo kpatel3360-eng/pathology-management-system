@@ -1,0 +1,21 @@
+<header class="intro"><h1>Test master</h1><p>Manage the tests available for patient orders.</p></header>
+@if (notice) { <p class="notice" role="status">{{notice}}</p> }
+@if (error) { <p class="error" role="alert">{{error}}</p> }
+@if (busy) { <p class="loading" role="status">Updating catalogue…</p> }
+<div class="columns">
+<section class="card"><div class="card-head"><h2>Test catalogue</h2><span class="count">{{rows.length}}</span></div>
+<form class="search" (ngSubmit)="search()"><input #testSearch type="search" name="search" aria-label="Search tests by name" placeholder="Search tests by name" [(ngModel)]="term" (search)="search()">@if (term || applied) { <button type="button" class="secondary" [disabled]="busy" (click)="clearSearch(); testSearch.focus()">Clear</button> }<button class="secondary" [disabled]="busy">Search</button></form>
+<div class="scroll"><table><thead><tr><th>Test / code</th><th>Sample</th><th>Normal range</th><th>Price</th><th>Actions</th></tr></thead><tbody>
+@for (row of rows; track row.id) { <tr><td><strong>{{row.name}}</strong><small>{{row.code}}</small></td><td>{{row.sampleType}}</td><td>{{row.normalRange}}</td><td>{{row.price | currency:'INR':'symbol':'1.2-2'}}</td><td><div class="actions"><button class="link" [disabled]="busy" (click)="edit(row)">Edit</button><button class="link danger" [disabled]="busy" (click)="remove(row)">Delete</button></div></td></tr> }
+</tbody></table></div>
+@if (!busy && !error && rows.length === 0) { <div class="empty"><strong>{{applied ? 'No matching tests' : 'Your catalogue is empty'}}</strong><p>{{applied ? 'Try another test name.' : 'Add the first test using the form.'}}</p></div> }
+</section>
+<section class="card"><div class="card-head"><h2>{{editing !== null ? 'Edit test' : 'Add test'}}</h2></div>
+<form class="fields" ngNativeValidate (ngSubmit)="save()"><fieldset [disabled]="busy">
+<label>Test name<input name="name" required maxlength="100" pattern=".*\S.*" [(ngModel)]="model.name" placeholder="e.g. Hemoglobin"></label>
+<label>Test code<input name="code" required maxlength="30" pattern="[A-Za-z0-9_\-]+" title="Letters, numbers, underscores or hyphens" [(ngModel)]="model.code" placeholder="e.g. HGB"></label>
+<label>Sample type<input name="sample" required maxlength="60" pattern=".*\S.*" [(ngModel)]="model.sampleType" placeholder="e.g. Whole blood"></label>
+<label>Normal range<input name="range" required maxlength="120" pattern=".*\S.*" [(ngModel)]="model.normalRange" placeholder="Enter reference range and units"></label>
+<label>Price (₹)<input type="number" step="0.01" min="0" max="99999999.99" required name="price" [(ngModel)]="model.price"></label>
+<div class="form-actions"><button class="primary">{{editing !== null ? 'Save changes' : 'Add test'}}</button>@if (editing !== null) { <button type="button" class="secondary" (click)="reset()">Cancel</button> }</div>
+</fieldset></form></section></div>

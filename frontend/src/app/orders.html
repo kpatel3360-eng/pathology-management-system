@@ -1,0 +1,21 @@
+<header class="intro"><h1>Test orders</h1><p>Register a lab request and track today’s patient orders.</p></header>
+@if (notice) { <p class="notice" role="status">{{notice}}</p> } @if (error) { <p class="error" role="alert">{{error}}</p> }
+@if (busy) { <p class="loading" role="status">Updating orders…</p> }
+@let visibleOrders = matchingOrders;
+<div class="columns"><section class="card"><div class="card-head"><h2>Today’s orders</h2><span class="count" aria-live="polite">{{visibleOrders.length}}</span><button class="link push" [disabled]="busy" (click)="load()">Refresh</button></div>
+@if(today) { <p class="sub">{{today}}</p> }
+<div class="search" role="search" aria-label="Today's orders">
+  <input #patientSearch type="search" aria-label="Search by order number, patient name, or phone" placeholder="Search by order #, patient, or phone" [(ngModel)]="search">
+  @if (search) { <button type="button" class="secondary" (click)="search = ''; patientSearch.focus()">Clear</button> }
+</div>
+<div class="scroll"><table><thead><tr><th>Order number</th><th>Patient / phone</th><th>Test</th><th>Status</th></tr></thead><tbody>
+@for (o of visibleOrders; track o.id) { <tr><td><a [href]="'#results/'+o.id">{{o.orderNumber}}</a></td><td><strong>{{o.patientName}}</strong><small>{{o.phone}}</small></td><td>{{o.test.name}}</td><td><span class="pill" [class.done]="o.status==='COMPLETED'">{{o.status==='COMPLETED' ? 'Completed' : 'Pending'}}</span></td></tr> }
+</tbody></table></div>@if (!busy && !error && !rows.length) { <div class="empty"><strong>No orders for today</strong><p>New orders dated today will appear here.</p></div> }
+@else if (!busy && !error && !visibleOrders.length) { <div class="empty" role="status"><strong>No matching orders</strong><p>Try another patient name or phone number.</p></div> }
+</section><section class="card"><div class="card-head"><h2>Create order</h2></div><form class="fields" ngNativeValidate (ngSubmit)="save()"><fieldset [disabled]="busy">
+<label>Patient name<input name="patient" required maxlength="100" pattern=".*\S.*" [(ngModel)]="model.patientName" placeholder="Full name"></label>
+<label>Phone number<input type="tel" name="phone" required pattern="\+?[0-9]{7,15}" title="7 to 15 digits, optional leading +" [(ngModel)]="model.phone" placeholder="Patient contact number"></label>
+<label>Pathology test<select required name="test" [(ngModel)]="model.testId"><option [ngValue]="null" disabled>Select a test</option>@for (t of tests; track t.id) { <option [ngValue]="t.id">{{t.name}} · {{t.code}}</option> }</select></label>
+@if(!busy && !tests.length) { <p class="hint">Add a test in <a href="#master">Test master</a> first.</p> }
+<label>Order date<input type="date" required name="date" [(ngModel)]="model.orderDate"></label>
+<button class="primary" [disabled]="!tests.length">Create order</button></fieldset></form></section></div>

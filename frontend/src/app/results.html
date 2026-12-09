@@ -1,0 +1,24 @@
+<header class="intro"><h1>Result entry</h1><p>Record findings for pending orders and review completed reports.</p></header>
+@if (notice) { <p class="notice" role="status">{{notice}}</p> } @if (error) { <p class="error" role="alert">{{error}}</p> }
+@if (busy) { <p class="loading" role="status">Updating results…</p> }
+<div class="columns results"><section class="card"><div class="card-head"><h2>Record result</h2><span class="pill">{{pending.length}} pending</span></div>
+<div class="fields"><label>Pending order<select aria-label="Pending order" [disabled]="busy" [ngModel]="selected?.status === 'PENDING' ? selected?.id : null" (ngModelChange)="select($event)">
+<option [ngValue]="null">Select a pending order</option>@for (o of pending; track o.id) { <option [ngValue]="o.id">{{o.orderNumber}} · {{o.patientName}} · {{o.test.name}}</option> }</select></label>
+@if (!busy && !error && !pending.length) { <p class="hint">There are no orders awaiting a result.</p> }
+@if (selected; as o) { <div class="summary"><span class="eyebrow">{{o.orderNumber}}</span><h3>{{o.patientName}}</h3><p>{{o.test.name}} · {{o.test.sampleType}}</p><p>Reference range: {{o.test.normalRange}}</p><p>Ordered {{o.orderDate}}</p></div>
+@if (o.status === 'PENDING') { <form ngNativeValidate (ngSubmit)="complete()"><fieldset [disabled]="busy"><label>Result value<input required name="value" pattern=".*\S.*" maxlength="120" [(ngModel)]="model.resultValue" placeholder="Enter value and units"></label>
+<label>Technician notes <span class="muted">(optional)</span><textarea rows="3" name="notes" maxlength="1000" [(ngModel)]="model.technicianNotes"></textarea></label><button class="primary">Complete result</button></fieldset></form> }
+@if (result; as r) { <div class="report"><div class="form-actions"><span class="pill done">Completed</span>@if (o.status === 'COMPLETED') { <button type="button" class="primary push" [disabled]="busy" (click)="downloadPdf(o)">Download Report PDF</button> }</div><dl><dt>Result value</dt><dd>{{r.resultValue}}</dd><dt>Technician notes</dt><dd>{{r.technicianNotes || 'None recorded'}}</dd><dt>Completed at</dt><dd>{{r.completedAt | date:'medium'}}</dd></dl></div> }
+}
+</div></section>
+@let visibleCompleted = matchingCompleted;
+<section class="card"><div class="card-head"><h2>Completed results</h2><span class="count" aria-live="polite">{{visibleCompleted.length}}</span><button class="link push" [disabled]="busy" (click)="load(selected?.id ?? null)">Refresh</button></div>
+<div class="search" role="search" aria-label="Completed results">
+  <input #completedFilter type="search" aria-label="Search completed orders" placeholder="Search by order #, patient, or test" [(ngModel)]="completedSearch">
+  @if (completedSearch) { <button type="button" class="secondary" (click)="completedSearch = ''; completedFilter.focus()">Clear</button> }
+</div>
+<div class="scroll"><table><thead><tr><th>Order / patient</th><th>Test</th><th>Report</th></tr></thead><tbody>
+@for (o of visibleCompleted; track o.id) { <tr [class.selected-row]="selected?.id === o.id"><td><strong>{{o.orderNumber}}</strong><small>{{o.patientName}} · {{o.orderDate}}</small></td><td>{{o.test.name}}</td><td><div class="actions"><button class="link" [disabled]="busy" (click)="select(o.id)">{{selected?.id === o.id ? 'Viewing' : 'View result'}}</button><button class="link" [disabled]="busy" (click)="downloadPdf(o)">PDF</button></div></td></tr> }
+</tbody></table></div>@if(!busy && !error && !completed.length) { <div class="empty"><strong>No completed results</strong><p>Saved reports will appear here.</p></div> }
+@else if (!busy && !error && !visibleCompleted.length) { <div class="empty" role="status"><strong>No matching completed results</strong><p>Try another order number, patient name, or test.</p></div> }
+</section></div>

@@ -1,0 +1,8 @@
+<a class="skip" href="#content" (click)="$event.preventDefault(); content.focus()">Skip to content</a>
+<div class="layout"><aside><div class="brand"><span class="mark" aria-hidden="true">✚</span><div><b>Equilym</b><span>Pathology laboratory</span></div></div>
+<nav aria-label="Laboratory navigation">@for (s of sections; track s.id) {
+<a [href]="'#'+s.id" [class.active]="section.id===s.id" [attr.aria-current]="section.id===s.id ? 'page' : null"><span class="navicon" [class]="s.icon" aria-hidden="true"></span>{{s.name}}</a> }</nav>
+</aside><div class="mainpane"><div class="bar"><span>Laboratory</span><i>/</i><strong>{{section.name}}</strong></div>
+<main #content id="content" tabindex="-1">@for (key of [path]; track key) {
+@switch(section.id) { @case('orders') { <lab-orders/> } @case('results') { <lab-results [initialId]="orderId"/> } @default { <lab-master/> } }
+}</main></div></div>
